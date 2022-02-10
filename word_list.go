@@ -2,6 +2,8 @@ package main
 import (
   _ "embed"
   "strings"
+  "math/rand"
+  "github.com/Unquabain/wordle_solver/util"
 )
 //go:embed data/answers.txt
 var answersFile string
@@ -10,6 +12,18 @@ type WordList struct {
   list []Word
   Alphabet
   Scores
+}
+
+func (wl WordList) Len() int {
+  return len(wl.list)
+}
+
+func (wl WordList) Swap(i, j int) {
+  wl.list[i], wl.list[j] = wl.list[j], wl.list[i]
+}
+
+func (wl WordList) Filter(i int) bool {
+  return wl.IsWordValid(wl.list[i])
 }
 
 func NewWordList(data string) *WordList {
@@ -82,22 +96,23 @@ func (wl *WordList) IsWordValid(word Word) bool {
 
 func (wl *WordList) NextGuess() Word {
   scores := make(Scores)
-  candidates := make([]Word, 0, len(wl.list))
+  validTop := util.Filter(wl)
+  wl.list = wl.list[:validTop]
   for _, word := range wl.list {
-    if wl.IsWordValid(word) {
-      candidates = append(candidates, word)
-      scores.Update(word)
-    }
+    scores.Update(word)
   }
-  var winner Word
+  winners := make([]Word, 0)
   var winningScore int
-  for _, word := range candidates {
+  for _, word := range wl.list {
     score := scores.Score(word)
     if score > winningScore {
-      winner = word
+      winners = make([]Word, 1)
+      winners[0] = word
       winningScore = score
+    } else if score == winningScore {
+      winners = append(winners, word)
     }
   }
-  return winner
+  return winners[rand.Intn(len(winners))]
 }
 

@@ -1,12 +1,17 @@
 package main
 
-import "fmt"
+import (
+  "fmt"
+  "math/rand"
+  "time"
+)
 
 func getAnswers() *WordList {
   return NewWordList(answersFile)
 }
 
 func main() {
+  rand.Seed(time.Now().UnixNano())
   wl := getAnswers()
   ui, err := NewUI(wl)
   if err != nil {
