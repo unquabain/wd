@@ -113,6 +113,9 @@ func (wl *WordList) NextGuess() Word {
       winners = append(winners, word)
     }
   }
+  if len(winners) <= 0 {
+    panic(`In the game of life, there are no winners. Also: in this game of Wordle.`)
+  }
   return winners[rand.Intn(len(winners))]
 }
 
